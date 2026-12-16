@@ -1,0 +1,65 @@
+{
+  "name": "typing-practice",
+  "productName": "Typing Practice",
+  "version": "1.0.0",
+  "description": "Desktop typing practice app with AI-generated paragraphs, timed tests, results and history.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/metrics.test.js && node tests/course.test.js && node tests/exam.test.js && node tests/progress.test.js",
+    "dist": "electron-builder --win nsis portable",
+    "assets": "node scripts/copy-assets.js",
+    "icon": "electron scripts/make-icon.js",
+    "chart": "electron scripts/make-hindi-chart.js",
+    "postdist": "node scripts/build-site.js",
+    "site": "node scripts/build-site.js",
+    "site:shots": "electron scripts/make-site-shots.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "build": {
+    "appId": "com.local.typingpractice",
+    "productName": "Typing Practice",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*"
+    ],
+    "asarUnpack": [
+      "node_modules/pdfjs-dist/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Typing-Practice-Setup-${version}.${ext}"
+    },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "portable": {
+      "artifactName": "Typing-Practice-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/noto-sans": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@fontsource/spline-sans-mono": "^5.3.1",
+    "@material-symbols/svg-400": "^0.51.0",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38"
+  }
+}

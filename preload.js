@@ -1,0 +1,28 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+  copyText: (text) => ipcRenderer.invoke('clipboard:write', text),
+  readClipboard: () => ipcRenderer.invoke('clipboard:read'),
+  loadHistory: () => ipcRenderer.invoke('history:load'),
+  saveHistory: (data) => ipcRenderer.invoke('history:save', data),
+  loadSettings: () => ipcRenderer.invoke('settings:load'),
+  saveSettings: (data) => ipcRenderer.invoke('settings:save', data),
+  loadTexts: () => ipcRenderer.invoke('texts:load'),
+  saveTexts: (data) => ipcRenderer.invoke('texts:save', data),
+  loadCourse: () => ipcRenderer.invoke('course:load'),
+  saveCourse: (data) => ipcRenderer.invoke('course:save', data),
+  loadKrutiFont: () => ipcRenderer.invoke('kruti:font-load'),
+  pickKrutiFont: () => ipcRenderer.invoke('kruti:font-pick'),
+  getProfiles: () => ipcRenderer.invoke('profiles:get'),
+  createProfile: (name) => ipcRenderer.invoke('profiles:create', name),
+  renameProfile: (id, name) => ipcRenderer.invoke('profiles:rename', id, name),
+  deleteProfile: (id) => ipcRenderer.invoke('profiles:delete', id),
+  switchProfile: (id) => ipcRenderer.invoke('profiles:switch', id),
+  exportFile: (opts) => ipcRenderer.invoke('export:save', opts),
+  saveChartPdf: () => ipcRenderer.invoke('chart:save-pdf'),
+  loadProgress: () => ipcRenderer.invoke('progress:load'),
+  saveProgress: (data) => ipcRenderer.invoke('progress:save', data),
+  importFile: () => ipcRenderer.invoke('file:import'),
+  exportBackup: () => ipcRenderer.invoke('backup:export'),
+  importBackup: () => ipcRenderer.invoke('backup:import'),
+});

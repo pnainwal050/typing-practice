@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'" />
+  <title>Typing Practice</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============ TOP NAVIGATION ============ -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <img class="brand-logo" src="assets/icon.png" alt="" width="34" height="34" />
+          <span class="brand-name">Typing Practice</span>
+        </div>
+        <nav class="nav" aria-label="Primary navigation">
+          <button class="nav-item" data-nav="new">New test</button>
+          <button class="nav-item" data-nav="course">Course</button>
+          <button class="nav-item" data-nav="library">Library</button>
+          <button class="nav-item" data-nav="exam">Exam</button>
+          <button class="nav-item" data-nav="chart">Hindi chart</button>
+          <button class="nav-item" data-nav="history">Progress</button>
+          <button class="nav-item" data-nav="settings">Settings</button>
+        </nav>
+        <div class="top-right">
+          <button type="button" class="goal-pill" id="goal-pill" title="Today's practice and your streak. Click to see your progress.">
+            <svg class="goal-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15" /><circle class="ring-fg" id="goal-ring-fg" cx="18" cy="18" r="15" /></svg>
+            <span id="goal-text"></span>
+            <span class="streak-chip hidden" id="streak-chip"><span class="icon i-local_fire_department" aria-hidden="true"></span><span id="streak-text"></span></span>
+          </button>
+          <div class="best-pill" id="best-pill"><span class="dot" aria-hidden="true"></span><span id="best-text"></span></div>
+          <div class="profile-menu" id="profile-menu">
+            <button type="button" class="profile-btn" id="profile-btn" aria-haspopup="menu" aria-expanded="false" title="Switch profile">
+              <span class="avatar" id="profile-avatar"></span><span class="profile-name" id="profile-name"></span><span class="dd-chevron" aria-hidden="true"></span>
+            </button>
+            <div class="profile-pop hidden" id="profile-pop" role="menu"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ============ NEW TEST ============ -->
+      <section class="screen" id="screen-new">
+        <div class="page-head">
+          <h1>Prepare your next typing session.</h1>
+          <p class="lede">Paste a passage or generate one with any AI on the left, set your rules on the right, then step onto a distraction-free page.</p>
+        </div>
+
+        <div class="studio">
+          <!-- Left: passage -->
+          <section class="sheet studio-main">
+            <div class="sheet-head">
+              <div class="pill-tabs" role="tablist">
+                <button type="button" role="tab" id="tab-paste" aria-selected="true">Paste passage</button>
+                <button type="button" role="tab" id="tab-prompt" aria-selected="false">AI prompt generator</button>
+              </div>
+              <span class="mono-note" id="target-summary"></span>
+            </div>
+
+            <div id="panel-paste" class="panel">
+              <textarea id="paste-box" class="paste-box" placeholder="Paste your AI-generated paragraphs or your own text here…" spellcheck="false"></textarea>
+              <div class="tool-row">
+                <button class="tool-btn" id="btn-paste"><span class="icon i-content_paste" aria-hidden="true"></span>Paste clipboard</button>
+                <button class="tool-btn" id="btn-library"><span class="icon i-menu_book" aria-hidden="true"></span>Choose from library</button>
+                <button class="tool-btn" id="btn-offline"><span class="icon i-shuffle" aria-hidden="true"></span>Random text</button>
+                <button class="tool-btn" id="btn-from-history"><span class="icon i-history" aria-hidden="true"></span>From history</button>
+                <button class="tool-btn" id="btn-import-new" title="Load a .txt, .docx or .pdf file"><span class="icon i-upload_file" aria-hidden="true"></span>Import file</button>
+                <button class="tool-btn" id="btn-save-text" disabled><span class="icon i-bookmark_add" aria-hidden="true"></span>Save to library</button>
+              </div>
+              <div class="paste-info" id="paste-info"></div>
+            </div>
+
+            <div id="panel-prompt" class="panel" hidden>
+              <p class="muted">Copy this prompt into ChatGPT, Claude, Gemini or any other AI, then switch back to <strong>Paste passage</strong> and paste its answer.</p>
+              <pre class="prompt-box" id="prompt-preview"></pre>
+              <div class="row end">
+                <span class="copied hidden" id="copied-msg" role="status">Copied to clipboard</span>
+                <button class="btn ink" id="btn-copy-prompt"><span class="icon i-content_copy" aria-hidden="true"></span>Copy prompt</button>
+              </div>
+            </div>
+
+            <div class="sheet-foot">
+              <p class="small muted">The timer starts on your first keystroke. Pasting is disabled while typing.</p>
+              <button class="btn primary big" id="btn-start" disabled>Begin session <span class="icon i-arrow_forward" aria-hidden="true"></span></button>
+            </div>
+          </section>
+
+          <!-- Right: session rules -->
+          <aside class="sheet studio-side">
+            <div class="sheet-head">
+              <h2>Session rules</h2>
+              <span class="badge accent" id="rules-badge">Practice mode</span>
+            </div>
+
+            <div class="field">
+              <span class="eyebrow">Language</span>
+              <div class="seg choice cols-2" id="seg-lang">
+                <button data-value="en">English</button>
+                <button data-value="hi">Hindi · Kruti Dev</button>
+              </div>
+              <p class="hint" id="lang-hint"></p>
+            </div>
+
+            <div class="field">
+              <span class="eyebrow">Mode</span>
+              <div class="seg choice cols-2" id="seg-mode">
+                <button data-value="practice">Practice</button>
+                <button data-value="test">Test</button>
+              </div>
+              <p class="hint" id="mode-hint"></p>
+              <label class="check hidden" id="backspace-option">
+                <input type="checkbox" id="allow-backspace" /> <span>Allow Backspace during test</span>
+              </label>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <span class="eyebrow">Length (characters)</span>
+                <span class="mono-accent" id="length-value"></span>
+              </div>
+              <div class="seg chips" id="seg-length">
+                <button data-value="300">300</button>
+                <button data-value="500">500</button>
+                <button data-value="800">800</button>
+                <button data-value="1200">1200</button>
+                <button data-value="custom">Custom</button>
+              </div>
+              <input type="number" id="custom-length" class="input small hidden" min="100" max="10000" step="50" placeholder="e.g. 650" aria-label="Custom length in characters" />
+              <p class="hint" id="length-hint"></p>
+            </div>
+
+            <div class="field">
+              <span class="eyebrow">Difficulty</span>
+              <div class="seg choice cols-3" id="seg-difficulty">
+                <button data-value="easy">Easy</button>
+                <button data-value="normal">Normal</button>
+                <button data-value="hard">Hard</button>
+              </div>
+              <p class="hint" id="difficulty-hint"></p>
+            </div>
+
+            <div class="field">
+              <span class="eyebrow">Extras</span>
+              <div class="check-row">
+                <label class="check"><input type="checkbox" id="opt-numbers" /> <span>Add numbers</span></label>
+                <label class="check"><input type="checkbox" id="opt-nopunct" /> <span id="opt-nopunct-label">No punctuation or capitals</span></label>
+              </div>
+              <p class="hint">Changes the AI prompt and Random text. Text you paste is used as it is.</p>
+            </div>
+
+            <div class="field split">
+              <label class="stack">
+                <span class="eyebrow">Time limit</span>
+                <select id="time-limit" class="input">
+                  <option value="1">1 min</option>
+                  <option value="3">3 min</option>
+                  <option value="5">5 min</option>
+                  <option value="10">10 min</option>
+                  <option value="15">15 min</option>
+                  <option value="custom">Custom…</option>
+                  <option value="0">No limit</option>
+                </select>
+                <input type="number" id="custom-time" class="input small hidden" min="1" max="120" step="1" placeholder="minutes" aria-label="Custom time limit in minutes" />
+              </label>
+              <label class="stack">
+                <span class="eyebrow">Topic</span>
+                <select id="topic" class="input">
+                  <option>Random</option>
+                  <option>Technology</option>
+                  <option>Nature</option>
+                  <option>History</option>
+                  <option>Science</option>
+                  <option>Space</option>
+                  <option>Travel</option>
+                  <option>Sports</option>
+                  <option>Food</option>
+                  <option>Business</option>
+                  <option value="__custom">Custom…</option>
+                </select>
+                <input type="text" id="custom-topic" class="input small hidden" maxlength="80" placeholder="Your topic" aria-label="Custom topic" />
+              </label>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ LIBRARY ============ -->
+      <section class="screen" id="screen-library">
+        <div class="page-head">
+          <h1>Passage library.</h1>
+          <p class="lede">Choose how you want to type, then pick a passage, a code snippet or one of your own texts and press Start.</p>
+        </div>
+        <div class="lib-tabs-row">
+          <div class="pill-tabs" role="tablist" id="lib-source">
+            <button type="button" role="tab" data-value="passages" aria-selected="true">Passages</button>
+            <button type="button" role="tab" data-value="quotes" aria-selected="false">Quotes</button>
+            <button type="button" role="tab" data-value="stories" aria-selected="false">Stories</button>
+            <button type="button" role="tab" data-value="code" aria-selected="false">Code</button>
+            <button type="button" role="tab" data-value="mine" aria-selected="false">My texts <span class="tab-count" id="mine-count"></span></button>
+          </div>
+          <div class="row">
+            <button class="btn" id="btn-import-text" title="Load a .txt, .docx or .pdf file as practice text"><span class="icon i-upload_file" aria-hidden="true"></span>Import file</button>
+            <button class="btn ink" id="btn-add-text"><span class="icon i-add" aria-hidden="true"></span>Add your own text</button>
+          </div>
+        </div>
+        <section class="sheet rules-strip" aria-label="Library session rules">
+          <div class="rule-group">
+            <span class="eyebrow">Mode</span>
+            <div class="seg pills accent" id="lib-mode">
+              <button data-value="practice">Practice</button>
+              <button data-value="test">Test</button>
+            </div>
+          </div>
+          <div class="rule-group" id="lib-time-group">
+            <span class="eyebrow">Time limit</span>
+            <select id="lib-time" class="input" aria-label="Time limit">
+              <option value="1">1 min</option>
+              <option value="3">3 min</option>
+              <option value="5">5 min</option>
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+              <option value="30">30 min</option>
+              <option value="0">No limit</option>
+            </select>
+          </div>
+          <p class="small muted hidden" id="lib-code-note">Code: press Enter at the end of each line; the next line's indentation is filled in for you.</p>
+          <label class="check hidden" id="lib-backspace-option">
+            <input type="checkbox" id="lib-allow-backspace" /> <span>Allow Backspace during test</span>
+          </label>
+          <p class="hint" id="lib-mode-hint"></p>
+        </section>
+        <section class="sheet filter-strip">
+          <div class="row wrap">
+            <div class="seg pills ink" id="lib-lang">
+              <button data-value="en">English</button>
+              <button data-value="hi" lang="hi">हिंदी</button>
+            </div>
+            <div class="seg pills hidden" id="lib-language"></div>
+            <div class="seg pills" id="lib-difficulty">
+              <button data-value="all">All</button>
+              <button data-value="easy">Easy</button>
+              <button data-value="normal">Normal</button>
+              <button data-value="hard">Hard</button>
+            </div>
+            <div class="seg pills accent" id="lib-length">
+              <button data-value="all">Any length</button>
+              <button data-value="short">Short</button>
+              <button data-value="medium">Medium</button>
+              <button data-value="long">Long</button>
+            </div>
+          </div>
+          <span class="mono-note" id="lib-count"></span>
+        </section>
+        <div class="card-grid" id="lib-list"></div>
+      </section>
+
+      <!-- ============ EXAM ============ -->
+      <section class="screen" id="screen-exam">
+        <div class="page-head">
+          <h1>Exam practice.</h1>
+          <p class="lede">Practise like a government typing test: a plain exam screen with no colours, a fixed time, and scoring with full and half mistakes, net speed and key depressions.</p>
+        </div>
+        <div class="studio">
+          <section class="sheet studio-main">
+            <div class="sheet-head"><h2>Choose an exam</h2><span class="mono-note">Typical rules · check your exam notice</span></div>
+            <div class="exam-grid" id="exam-presets" role="radiogroup" aria-label="Exam"></div>
+            <div class="field">
+              <span class="eyebrow">Passage</span>
+              <div class="seg choice cols-2" id="exam-source">
+                <button data-value="builtin">Built-in passage</button>
+                <button data-value="own">Paste my own passage</button>
+              </div>
+              <textarea class="paste-box exam-own hidden" id="exam-own" spellcheck="false" placeholder="Paste the passage from a past paper or any other text…"></textarea>
+              <p class="hint" id="exam-source-hint"></p>
+            </div>
+          </section>
+          <aside class="sheet studio-side">
+            <div class="sheet-head"><h2>Exam rules</h2><span class="badge accent" id="exam-name-badge"></span></div>
+            <div class="field">
+              <span class="eyebrow">Language</span>
+              <div class="seg choice cols-2" id="exam-lang">
+                <button data-value="en">English</button>
+                <button data-value="hi">Hindi · Kruti Dev</button>
+              </div>
+            </div>
+            <div class="field split">
+              <label class="stack"><span class="eyebrow">Time (minutes)</span>
+                <input type="number" class="input" id="exam-minutes" min="1" max="60" step="1" />
+              </label>
+              <label class="stack"><span class="eyebrow">Allowed errors (%)</span>
+                <input type="number" class="input" id="exam-errors" min="0" max="100" step="0.5" placeholder="No limit" />
+              </label>
+            </div>
+            <div class="field split">
+              <label class="stack"><span class="eyebrow">Pass when</span>
+                <select class="input" id="exam-target-type">
+                  <option value="wpm">Net speed (WPM) is at least</option>
+                  <option value="kd">Key depressions are at least</option>
+                </select>
+              </label>
+              <label class="stack"><span class="eyebrow" id="exam-target-label">Net speed</span>
+                <input type="number" class="input" id="exam-target" min="1" max="20000" step="1" />
+              </label>
+            </div>
+            <label class="check"><input type="checkbox" id="exam-backspace" /> <span>Allow Backspace</span></label>
+            <p class="hint" id="exam-note"></p>
+            <details class="exam-how">
+              <summary>How the exam is scored</summary>
+              <ul>
+                <li><strong>Full mistake:</strong> a wrong word, a missing word or an extra word.</li>
+                <li><strong>Half mistake:</strong> the right word with a wrong capital letter, wrong punctuation, or a spacing error.</li>
+                <li><strong>Gross speed</strong> = key depressions ÷ 5 ÷ minutes. <strong>Net speed</strong> = (key depressions ÷ 5 − mistakes) ÷ minutes, where a half mistake counts as ½.</li>
+                <li><strong>Error %</strong> = mistakes ÷ words of the passage you reached × 100.</li>
+                <li>The passage after the point where you stopped is not counted. A word cut off when time runs out is not a mistake.</li>
+              </ul>
+            </details>
+            <div class="sheet-foot">
+              <span class="small muted" id="exam-summary"></span>
+              <button class="btn primary big" id="btn-exam-start">Start exam <span class="icon i-arrow_forward" aria-hidden="true"></span></button>
+            </div>
+          </aside>
+        </div>
+        <section class="sheet">
+          <div class="sheet-head"><h2>Your exam attempts</h2><span class="mono-note" id="exam-attempts-count"></span></div>
+          <div id="exam-attempts"></div>
+        </section>
+      </section>
+
+      <!-- ============ HINDI CHART ============ -->
+      <section class="screen" id="screen-chart">
+        <div class="page-head split-head">
+          <div>
+            <h1>Hindi keyboard chart.</h1>
+            <p class="lede">Kruti Dev 010 (Remington Gail) on 4 pages: the Hindi and the normal keyboard, the typing rules, every letter with its keys, and the Alt codes. Print it and keep it next to your keyboard.</p>
+          </div>
+          <div class="row">
+            <button class="btn" id="btn-chart-html"><span class="icon i-download" aria-hidden="true"></span>Download HTML</button>
+            <button class="btn primary" id="btn-chart-pdf"><span class="icon i-download" aria-hidden="true"></span>Download PDF</button>
+          </div>
+        </div>
+        <div id="chart-host" class="chart-host" role="document" aria-label="Kruti Dev 010 keyboard chart"></div>
+      </section>
+
+      <!-- ============ COURSE ============ -->
+      <section class="screen" id="screen-course">
+        <div class="page-head split-head">
+          <div>
+            <h1 id="course-title">Learn to type.</h1>
+            <p class="lede" id="course-lede"></p>
+          </div>
+          <div class="row">
+            <button class="btn subtle" id="btn-placement" title="Type for one minute; lessons you already know are unlocked">Placement test</button>
+            <button class="btn primary big" id="btn-continue">Start lesson 1 <span class="icon i-arrow_forward" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div class="lib-tabs-row">
+          <div class="pill-tabs" role="tablist" id="course-track" aria-label="Course">
+            <button type="button" role="tab" data-value="en" aria-selected="true">English · US keyboard</button>
+            <button type="button" role="tab" data-value="kruti" aria-selected="false">Hindi · Kruti Dev 010</button>
+          </div>
+          <div class="row">
+            <span class="mono-note" id="kruti-font-note"></span>
+            <button class="btn small hidden" id="btn-course-chart"><span class="icon i-keyboard" aria-hidden="true"></span>Keyboard chart</button>
+          </div>
+        </div>
+        <section class="sheet banner warn hidden" id="kruti-font-banner"></section>
+        <section class="sheet banner hidden" id="course-banner" role="status"></section>
+        <section class="sheet course-overview">
+          <div class="overview-main">
+            <div class="field-head">
+              <span class="eyebrow" id="course-unit-label">Your progress</span>
+              <span class="mono-note" id="course-stars"></span>
+            </div>
+            <div class="course-bar"><div class="course-bar-fill" id="course-bar"></div></div>
+            <p class="small muted" id="course-progress-text"></p>
+          </div>
+          <div class="overview-weak">
+            <span class="eyebrow">Keys to practise</span>
+            <div class="chips-row" id="weak-keys"></div>
+            <button class="btn small ink" id="btn-weak">Practise these keys</button>
+          </div>
+        </section>
+        <div class="units" id="course-units"></div>
+        <section class="sheet tips">
+          <div class="sheet-head plain"><h2>Before you start</h2></div>
+          <div class="tip-grid">
+            <div><strong>Sit up straight</strong><p class="small muted">Feet flat on the floor, screen at eye level, elbows loose at your sides.</p></div>
+            <div><strong>Rest on the home row</strong><p class="small muted">Fingers on A S D F and J K L ;, thumbs over the space bar. Return here after every reach.</p></div>
+            <div><strong>Eyes on the screen</strong><p class="small muted">Don't look at your hands. The on-screen keyboard shows which key and finger to use.</p></div>
+            <div><strong>Accuracy first</strong><p class="small muted">Type slowly and correctly. Speed grows by itself once the movements feel natural.</p></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ============ LESSON ============ -->
+      <section class="screen" id="screen-lesson">
+        <div class="page-head split-head">
+          <div>
+            <span class="eyebrow" id="lesson-unit"></span>
+            <h1 id="lesson-title"></h1>
+            <p class="lede" id="lesson-tip"></p>
+          </div>
+          <button class="btn subtle" id="btn-lesson-back">All lessons</button>
+        </div>
+        <section class="sheet banner hidden" id="lesson-banner" role="status"></section>
+        <div class="studio">
+          <section class="sheet studio-main">
+            <div class="sheet-head"><h2>Keys in this lesson</h2><span class="mono-note" id="lesson-keys-note"></span></div>
+            <div id="lesson-kb"></div>
+            <ul class="finger-list" id="lesson-fingers"></ul>
+          </section>
+          <aside class="sheet studio-side">
+            <div class="sheet-head"><h2>Exercises</h2><span class="badge accent" id="lesson-target"></span></div>
+            <ol class="step-list" id="lesson-steps"></ol>
+            <div class="sheet-foot">
+              <span class="small muted" id="lesson-best"></span>
+              <button class="btn primary big" id="btn-lesson-go">Start</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ TYPING TEST ============ -->
+      <section class="screen test-screen" id="screen-test">
+        <header class="test-bar">
+          <div class="test-stats">
+            <div class="stat"><span class="eyebrow" id="time-label">Time left</span><span class="stat-value" id="live-time">0:00</span></div>
+            <div class="stat" id="stat-wpm"><span class="eyebrow">WPM</span><span class="stat-value" id="live-wpm">–</span></div>
+            <div class="stat" id="stat-acc"><span class="eyebrow">Accuracy</span><span class="stat-value" id="live-acc">–</span></div>
+            <div class="stat hidden" id="stat-mode"><span class="eyebrow">Mode</span><span class="stat-value">Test</span></div>
+            <div class="stat hidden" id="stat-exam"><span class="eyebrow">Exam</span><span class="stat-value" id="exam-live-name"></span></div>
+            <div class="stat"><span class="eyebrow">Progress</span><span class="stat-value accent" id="live-progress">0%</span></div>
+          </div>
+          <div class="row">
+            <div class="quick-set" role="group" aria-label="Quick settings">
+              <button type="button" class="icon-btn" id="qs-sound" title="Sound on or off"><span class="icon i-volume_up" aria-hidden="true"></span></button>
+              <button type="button" class="icon-btn" id="qs-smaller" title="Smaller text"><span class="icon i-text_decrease" aria-hidden="true"></span></button>
+              <button type="button" class="icon-btn" id="qs-bigger" title="Bigger text"><span class="icon i-text_increase" aria-hidden="true"></span></button>
+            </div>
+            <button class="btn" id="btn-restart">Restart</button>
+            <button class="btn subtle" id="btn-quit">Quit</button>
+            <button class="btn primary" id="btn-submit">Submit</button>
+          </div>
+        </header>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+
+        <div class="source-pane" id="source-pane" aria-label="Passage to type"></div>
+        <p class="kruti-preview hidden" id="kruti-preview" lang="hi"></p>
+        <p class="test-hint" id="test-hint"></p>
+        <textarea id="type-box" class="type-box" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Type here…" aria-label="Type here"></textarea>
+        <div class="kb-area hidden" id="kb-area">
+          <p class="kb-hint" id="kb-hint"></p>
+          <div id="test-kb"></div>
+        </div>
+      </section>
+
+      <!-- ============ RESULT ============ -->
+      <section class="screen" id="screen-result">
+        <div class="page-head split-head">
+          <div>
+            <h1 id="result-title">Test submitted.</h1>
+            <p class="meta" id="result-meta"></p>
+          </div>
+          <div class="row wrap end-row">
+            <span class="badge accent hidden" id="pb-badge"><span class="icon i-star" aria-hidden="true"></span>New personal best</span>
+            <div class="row wrap" id="result-actions"></div>
+          </div>
+        </div>
+
+        <section class="sheet banner hidden" id="r-story" role="status"></section>
+        <section class="sheet exam-result hidden" id="r-exam"></section>
+
+        <div class="kpi-grid four">
+          <article class="kpi"><span class="eyebrow">Typing speed</span><span class="kpi-value" id="r-wpm"></span><span class="kpi-sub" id="r-wpm-sub"></span></article>
+          <article class="kpi"><span class="eyebrow">Accuracy</span><span class="kpi-value" id="r-acc"></span><span class="kpi-sub" id="r-acc-sub"></span></article>
+          <article class="kpi"><span class="eyebrow">Errors</span><span class="kpi-value" id="r-errors"></span><span class="kpi-sub" id="r-errors-sub"></span></article>
+          <article class="kpi"><span class="eyebrow">Error %</span><span class="kpi-value" id="r-errpct"></span><span class="kpi-sub">of all keystrokes</span></article>
+        </div>
+        <div class="strip-grid">
+          <article class="strip"><span class="eyebrow">Characters / min</span><span class="strip-value" id="r-cpm"></span></article>
+          <article class="strip"><span class="eyebrow">Completed</span><span class="strip-value"><span id="r-completion"></span> <span class="strip-sub" id="r-completion-sub"></span></span></article>
+          <article class="strip"><span class="eyebrow">Time taken</span><span class="strip-value" id="r-time"></span></article>
+        </div>
+
+        <div class="two-col">
+          <article class="sheet">
+            <div class="sheet-head column"><h2>Your mistakes</h2></div>
+            <div id="r-mistakes"></div>
+          </article>
+          <article class="sheet">
+            <div class="sheet-head column"><h2>Weak keys</h2><p class="small muted">Characters you mistyped most often.</p></div>
+            <div id="r-weak" class="chips-row"></div>
+          </article>
+        </div>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <h2>Paragraph review</h2>
+            <div class="legend small muted">
+              <span><i class="sw ok"></i>correct</span>
+              <span><i class="sw bad"></i>wrong (hover to see what you typed)</span>
+              <span><i class="sw skip"></i>not typed</span>
+            </div>
+          </div>
+          <div class="review" id="r-review"></div>
+        </article>
+      </section>
+
+      <!-- ============ HISTORY ============ -->
+      <section class="screen" id="screen-history">
+        <div class="page-head split-head">
+          <div>
+            <h1>Your progress.</h1>
+            <p class="lede">Your daily goal, streak, level and badges, this week's report, and every test you have finished.</p>
+          </div>
+          <div class="row">
+            <button class="btn" id="btn-export-csv"><span class="icon i-download" aria-hidden="true"></span>Export CSV</button>
+            <button class="btn" id="btn-export-json"><span class="icon i-data_object" aria-hidden="true"></span>Export JSON</button>
+          </div>
+        </div>
+
+        <div class="progress-top">
+          <article class="sheet goal-card">
+            <div class="sheet-head plain"><h2>Today</h2><span class="mono-note" id="goal-date"></span></div>
+            <div class="goal-body">
+              <svg class="goal-big" viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="50" /><circle class="ring-fg" id="goal-big-fg" cx="60" cy="60" r="50" /></svg>
+              <div class="goal-center"><span class="goal-mins" id="goal-mins"></span><span class="small muted" id="goal-of"></span></div>
+            </div>
+            <p class="small center" id="goal-msg"></p>
+          </article>
+          <article class="sheet streak-card">
+            <div class="sheet-head plain"><h2>Streak</h2><span class="icon i-local_fire_department fire" aria-hidden="true"></span></div>
+            <p class="streak-num"><span id="streak-big"></span> <span class="small muted" id="streak-unit"></span></p>
+            <p class="small muted" id="streak-best"></p>
+            <div class="week-dots" id="week-dots"></div>
+          </article>
+          <article class="sheet level-card">
+            <div class="sheet-head plain"><h2>Level</h2><span class="badge accent" id="level-name"></span></div>
+            <p class="streak-num"><span id="level-num"></span></p>
+            <div class="bar"><div class="bar-fill" id="level-bar"></div></div>
+            <p class="small muted" id="level-next"></p>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <article class="sheet">
+            <div class="sheet-head plain"><h2>This week</h2><span class="mono-note">compared with last week</span></div>
+            <div class="week-bars" id="week-bars"></div>
+            <table class="mini-table week-table" id="week-table"></table>
+            <h3 class="small-head">Most improved keys</h3>
+            <div class="chips-row" id="week-keys"></div>
+          </article>
+          <article class="sheet">
+            <div class="sheet-head plain"><h2>Badges</h2><span class="mono-note" id="badge-count"></span></div>
+            <div class="badge-grid" id="badge-grid"></div>
+          </article>
+        </div>
+
+        <div class="kpi-grid five" id="history-summary"></div>
+
+        <div class="two-col">
+          <article class="sheet chart-card speed">
+            <div class="sheet-head plain"><h2>Speed over time</h2><span class="mono-note">WPM · last 30 tests</span></div>
+            <div class="chart" id="chart-wpm"></div>
+          </article>
+          <article class="sheet chart-card accuracy">
+            <div class="sheet-head plain"><h2>Accuracy over time</h2><span class="mono-note">% · last 30 tests</span></div>
+            <div class="chart" id="chart-acc"></div>
+          </article>
+        </div>
+
+        <article class="sheet">
+          <div class="filter-row">
+            <label class="inline"><span class="eyebrow">Difficulty</span>
+              <select id="filter-difficulty" class="input">
+                <option value="all">All</option>
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+            <label class="inline"><span class="eyebrow">Mode</span>
+              <select id="filter-mode" class="input">
+                <option value="all">All</option>
+                <option value="practice">Practice</option>
+                <option value="test">Test</option>
+              </select>
+            </label>
+            <label class="inline"><span class="eyebrow">Sort by</span>
+              <select id="sort-history" class="input">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="wpm">Highest WPM</option>
+                <option value="accuracy">Highest accuracy</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="log-table">
+              <thead>
+                <tr><th>Date</th><th>Paragraph</th><th>Mode</th><th>Difficulty</th><th>Time</th><th class="num">WPM</th><th class="num">Accuracy</th><th class="num">Errors</th><th class="num">Actions</th></tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+          <p class="muted empty hidden" id="history-empty">No tests yet. Finish a test and it will show up here.</p>
+        </article>
+      </section>
+
+      <!-- ============ SETTINGS ============ -->
+      <section class="screen" id="screen-settings">
+        <div class="page-head">
+          <h1>Studio preferences.</h1>
+          <p class="lede">Tune the paper theme, typing typeface, sound cues and local history storage.</p>
+        </div>
+
+        <div class="studio">
+          <section class="sheet studio-main">
+            <div class="sheet-head"><h2>Appearance &amp; type</h2><span class="mono-note">Live preview</span></div>
+            <div class="field split">
+              <label class="stack"><span class="eyebrow">Theme</span>
+                <select id="set-theme" class="input">
+                  <option value="system">Same as Windows</option>
+                  <option value="light">Editorial Paper (Light)</option>
+                  <option value="dark">Focus Slate (Dark)</option>
+                </select>
+              </label>
+              <label class="stack"><span class="eyebrow">Typing font</span>
+                <select id="set-font" class="input">
+                  <option value="jetbrains">JetBrains Mono (monospace)</option>
+                  <option value="mono">Cascadia Mono (monospace)</option>
+                  <option value="consolas">Consolas (monospace)</option>
+                  <option value="courier">Courier New (monospace)</option>
+                  <option value="lucida">Lucida Console (monospace)</option>
+                  <option value="jakarta">Plus Jakarta Sans (sans-serif)</option>
+                  <option value="sans">Segoe UI (sans-serif)</option>
+                  <option value="arial">Arial (sans-serif)</option>
+                  <option value="verdana">Verdana (sans-serif)</option>
+                  <option value="tahoma">Tahoma (sans-serif)</option>
+                  <option value="calibri">Calibri (sans-serif)</option>
+                  <option value="trebuchet">Trebuchet MS (sans-serif)</option>
+                  <option value="newsreader">Newsreader (serif)</option>
+                  <option value="georgia">Georgia (serif)</option>
+                  <option value="times">Times New Roman (serif)</option>
+                  <option value="cambria">Cambria (serif)</option>
+                  <option value="comic">Comic Sans MS (casual)</option>
+                </select>
+              </label>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label class="eyebrow" for="set-font-size">Typing text size</label>
+                <span class="mono-accent" id="font-size-value"></span>
+              </div>
+              <input type="range" id="set-font-size" min="16" max="34" step="1" />
+            </div>
+            <div class="field split">
+              <label class="stack"><span class="eyebrow">Accent colour</span>
+                <select id="set-accent" class="input">
+                  <option value="terracotta">Terracotta (default)</option>
+                  <option value="blue">Ink blue</option>
+                  <option value="green">Forest green</option>
+                  <option value="purple">Plum</option>
+                  <option value="rose">Rose</option>
+                </select>
+              </label>
+              <label class="stack"><span class="eyebrow">Typing colours</span>
+                <select id="set-typecolors" class="input">
+                  <option value="standard">Green and red (default)</option>
+                  <option value="colorblind">Blue and orange (colour-blind friendly)</option>
+                  <option value="contrast">High contrast</option>
+                </select>
+              </label>
+            </div>
+            <div class="font-preview" id="font-preview">The quick brown fox jumps over the lazy dog. 1234567890 ; : ( ) " ' ? !</div>
+          </section>
+
+          <div class="studio-side stack-col">
+            <section class="sheet">
+              <div class="sheet-head"><h2>Practice &amp; audio</h2></div>
+              <div class="checks">
+                <label class="check"><input type="checkbox" id="set-strict" /> <span>Practice mode: disable Backspace (strict). Test mode has its own Backspace checkbox on New test and in the Library.</span></label>
+                <label class="check"><input type="checkbox" id="set-sound-key" /> <span>Sound on every keypress</span></label>
+                <label class="check"><input type="checkbox" id="set-sound-error" /> <span>Sound on a wrong key</span></label>
+                <label class="check"><input type="checkbox" id="set-sound-done" /> <span>Sound when a test ends, a goal is reached or a badge is won</span></label>
+                <label class="check"><input type="checkbox" id="set-keyboard" /> <span>Show the on-screen keyboard in normal tests (Course lessons always show it)</span></label>
+              </div>
+              <div class="field">
+                <div class="field-head"><label class="eyebrow" for="set-volume">Volume</label><span class="mono-accent" id="volume-value"></span></div>
+                <div class="row"><input type="range" id="set-volume" min="0" max="100" step="5" class="grow" /><button class="btn small" id="btn-test-sound" type="button">Test</button></div>
+              </div>
+              <p class="small muted">Sound and text size can also be changed while typing, with the buttons above the passage.</p>
+            </section>
+            <section class="sheet">
+              <div class="sheet-head"><h2>Daily goal &amp; reminder</h2></div>
+              <div class="field split">
+                <label class="stack"><span class="eyebrow">Daily goal</span>
+                  <select id="set-goal" class="input">
+                    <option value="5">5 minutes</option>
+                    <option value="10">10 minutes</option>
+                    <option value="15">15 minutes</option>
+                    <option value="20">20 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">1 hour</option>
+                  </select>
+                </label>
+                <label class="stack"><span class="eyebrow">Remind me at</span>
+                  <input type="time" class="input" id="set-reminder-time" />
+                </label>
+              </div>
+              <label class="check"><input type="checkbox" id="set-reminder" /> <span>Remind me if I haven't reached my goal (while the app is open)</span></label>
+            </section>
+            <section class="sheet" id="profiles-sheet">
+              <div class="sheet-head"><h2>Profiles</h2><span class="mono-note" id="profiles-count"></span></div>
+              <p class="muted">Each profile keeps its own history, settings and saved texts. Handy when several people share this computer.</p>
+              <ul class="profile-list" id="profile-list"></ul>
+              <form class="row" id="profile-add-form" autocomplete="off">
+                <input type="text" class="input grow" id="profile-new-name" maxlength="30" placeholder="New profile name" aria-label="New profile name" />
+                <button class="btn ink" type="submit"><span class="icon i-add" aria-hidden="true"></span>Add</button>
+              </form>
+            </section>
+            <section class="sheet">
+              <div class="sheet-head"><h2>Data</h2></div>
+              <p class="muted">Everything is saved on this computer only, separately for each profile.</p>
+              <h3 class="small-head">Backup</h3>
+              <p class="small muted">One file with every profile: history, settings, texts, course and progress. Use it to keep a copy or to move to another computer.</p>
+              <div class="row wrap">
+                <button class="btn" id="btn-backup"><span class="icon i-download" aria-hidden="true"></span>Back up all profiles</button>
+                <button class="btn" id="btn-restore"><span class="icon i-settings_backup_restore" aria-hidden="true"></span>Restore from backup</button>
+              </div>
+              <h3 class="small-head">Delete</h3>
+              <p class="small muted">Deleting removes only the current profile's history.</p>
+              <div><button class="btn danger" id="btn-clear-history"><span class="icon i-delete" aria-hidden="true"></span>Delete all history</button></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="text-dialog" aria-labelledby="text-dialog-title">
+    <form method="dialog" class="modal-body" id="text-form" autocomplete="off">
+      <div class="sheet-head">
+        <h2 id="text-dialog-title">Add your own text</h2>
+        <button type="button" class="icon-btn" id="text-cancel-x" aria-label="Close"><span class="icon i-close" aria-hidden="true"></span></button>
+      </div>
+      <label class="stack"><span class="eyebrow">Title</span>
+        <input type="text" class="input" id="text-title" maxlength="60" placeholder="e.g. Chapter 1 notes" required />
+      </label>
+      <div class="field split">
+        <div class="stack">
+          <span class="eyebrow">Type</span>
+          <div class="seg choice cols-3" id="text-kind">
+            <button type="button" data-value="text">English</button>
+            <button type="button" data-value="hindi">Hindi</button>
+            <button type="button" data-value="code">Code</button>
+          </div>
+        </div>
+        <div class="stack" id="text-difficulty-wrap">
+          <span class="eyebrow">Difficulty</span>
+          <div class="seg choice cols-3" id="text-difficulty">
+            <button type="button" data-value="easy">Easy</button>
+            <button type="button" data-value="normal">Normal</button>
+            <button type="button" data-value="hard">Hard</button>
+          </div>
+        </div>
+      </div>
+      <label class="stack"><span class="eyebrow">Text</span>
+        <textarea class="paste-box modal-text" id="text-body" spellcheck="false" placeholder="Paste or type the text you want to practise…"></textarea>
+      </label>
+      <p class="hint" id="text-info"></p>
+      <div class="sheet-foot">
+        <span class="small muted">Saved to this profile only.</span>
+        <div class="row">
+          <button type="button" class="btn subtle" id="text-cancel">Cancel</button>
+          <button type="submit" class="btn primary" id="text-save">Save text</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast hidden" id="toast" role="status"></div>
+  <div class="tooltip hidden" id="chart-tooltip" role="tooltip"></div>
+
+  <script src="core.js"></script>
+  <script src="paragraphs.js"></script>
+  <script src="library.js"></script>
+  <script src="code.js"></script>
+  <script src="kruti-course.js"></script>
+  <script src="hindi-chart.js"></script>
+  <script src="hindi-library.js"></script>
+  <script src="exam.js"></script>
+  <script src="progress.js"></script>
+  <script src="stories.js"></script>
+  <script src="words.js"></script>
+  <script src="course.js"></script>
+  <script src="keyboard.js"></script>
+  <script src="dropdown.js"></script>
+  <script src="course-ui.js"></script>
+  <script src="exam-ui.js"></script>
+  <script src="progress-ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  // Keep VS Code out of the build output. VS Code is an Electron app and can hold
+  // dist/win-unpacked/resources/app.asar open, which makes `npm run dist` fail with EBUSY.
+  "files.watcherExclude": {
+    "**/dist/**": true
+  },
+  "search.exclude": {
+    "**/dist": true
+  },
+  "files.exclude": {
+    "**/dist/win-unpacked": true,
+    "**/dist/*.blockmap": true
+  }
+}
