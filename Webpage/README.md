@@ -7,9 +7,12 @@ The app itself lives in [pnainwal050/typing-practice](https://github.com/pnainwa
 | File | What it is |
 |---|---|
 | `index.html` | The page. `{{VERSION}}`, `{{SETUP_URL}}` and the other `{{...}}` values are filled in by the build. |
-| `site.css`, `site.js` | Styles (bento & pastel design, light only) and the page scripts: try-typing demo, screenshot tabs, copy buttons |
+| `site.css`, `site.js` | Styles (bento & pastel design, light only) and the page scripts: hero video controls, try-typing demo, screenshot tabs, copy buttons |
 | `screens/` | App screenshots. Retake them with `npm run site:shots` after changing the app's look. |
+| `media/` | The hero video (`hero.mp4`, `hero.webm`) and its poster frame, recorded from the real app. Re-record with `npm run site:video` (needs ffmpeg) after changing the typing screen. |
 | `site.config.json` | Your GitHub repository and where the download links point |
+| `site/` | The built page that Netlify serves: a copy of `dist/website/` from the last `npm run dist`. Don't edit it by hand. |
+| `netlify.toml` | Tells Netlify to publish `site/` |
 
 ## Build
 
@@ -37,5 +40,5 @@ The build adds the file sizes and the SHA-256 checksums of
 
 1. Raise `"version"` in `package.json`, then run `npm run dist`.
 2. On GitHub, open **Releases → Draft a new release**. Create the tag `v<version>` (for example `v1.0.0`). Upload both `.exe` files from `dist/` and `dist/website/SHA256SUMS.txt`, then publish.
-3. Upload the contents of `dist/website/` to your host. With GitHub Pages: put them in a `docs/` folder or a `gh-pages` branch of the repository, then turn on Pages under **Settings → Pages**.
+3. Replace everything in this repo's `site/` folder with the contents of `dist/website/`, then commit and push. Netlify (https://typing-practice-pn.netlify.app/) publishes `site/`, as set in `netlify.toml`.
 4. Open the page and click both download buttons to check the links.

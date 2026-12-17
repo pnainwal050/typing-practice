@@ -159,7 +159,18 @@ code { background: var(--soft-2); border-radius: 6px; padding: 1px 6px; overflow
 .preview-stats strong { font: 600 20px/26px var(--display); min-width: 3ch; }
 .preview-stats strong.good { color: var(--green); }
 .preview-stats strong.bad { color: #ba1a1a; }
-.preview-shot { border-radius: var(--r-lg); overflow: hidden; background: var(--soft); }
+.preview-shot { position: relative; border-radius: var(--r-lg); overflow: hidden; background: var(--soft); box-shadow: 0 0 0 1px var(--line); }
+.preview-shot video { display: block; width: 100%; height: auto; aspect-ratio: 1024 / 680; }
+.video-toggle {
+  position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(38, 24, 20, 0.78); color: #fff; font: 600 12px/16px var(--body);
+  opacity: 0; transition: opacity 0.2s;
+}
+.video-toggle::before { content: ''; width: 8px; height: 10px; border-left: 3px solid #fff; border-right: 3px solid #fff; box-sizing: border-box; }
+.video-toggle[aria-pressed="true"]::before { border: 0; border-left: 9px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; width: 0; height: 0; }
+.preview-shot:hover .video-toggle, .video-toggle:focus-visible, .video-toggle[aria-pressed="true"] { opacity: 1; }
+@media (hover: none) { .video-toggle { opacity: 1; } }
 .try { background: var(--soft); border-radius: var(--r-md); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .try-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .try-target { font: 500 14px/20px var(--mono); color: var(--ink-2); user-select: none; }

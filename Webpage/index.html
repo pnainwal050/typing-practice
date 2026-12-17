@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'" />
   <title>Typing Practice: free offline English and Hindi typing tutor for Windows</title>
   <meta name="description" content="Free Windows typing tutor for English and Hindi (Kruti Dev 010). Step-by-step courses, government exam practice with real exam scoring, daily goals and progress reports. Works offline." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
@@ -63,7 +63,11 @@
           </div>
         </div>
         <div class="preview-shot">
-          <img src="screens/typing.png" alt="The typing screen: the passage above with correct letters in green and a mistake in red, the typing box below, live time, speed and accuracy at the top." width="1280" height="800" />
+          <video id="hero-video" muted loop playsinline preload="auto" poster="media/hero-poster.jpg" width="1024" height="680" aria-label="A recording of the app: a sentence is typed key by key while the on-screen keyboard lights up the next key, one wrong key is fixed with Backspace, and the result shows 55 WPM at 98.9% accuracy.">
+            <source src="media/hero.webm" type="video/webm" />
+            <source src="media/hero.mp4" type="video/mp4" />
+          </video>
+          <button id="hero-video-toggle" type="button" class="video-toggle" aria-pressed="false">Pause</button>
         </div>
         <div class="try">
           <div class="try-head">

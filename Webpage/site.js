@@ -102,6 +102,34 @@
     });
   });
 
+  /* ---------- hero video ---------- */
+  const video = $('hero-video');
+  const toggle = $('hero-video-toggle');
+  if (video && toggle) {
+    // Plays on its own unless the visitor asked for less motion; the poster frame shows otherwise.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let userPaused = reduce.matches;
+    let visible = true;
+    const sync = () => {
+      toggle.setAttribute('aria-pressed', String(userPaused));
+      toggle.textContent = userPaused ? 'Play' : 'Pause';
+      if (!userPaused && visible) video.play().catch(() => {});
+      else video.pause();
+    };
+    toggle.addEventListener('click', () => {
+      userPaused = !userPaused;
+      sync();
+    });
+    // No need to keep playing while the hero is scrolled out of view.
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[0].isIntersecting;
+        sync();
+      }).observe(video);
+    }
+    sync();
+  }
+
   /* ---------- copy buttons ---------- */
   document.querySelectorAll('[data-copy]').forEach((b) => {
     b.addEventListener('click', async () => {

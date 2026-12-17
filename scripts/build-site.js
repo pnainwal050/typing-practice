@@ -1,7 +1,7 @@
 'use strict';
 /*
  * Builds the download website into dist/website/ (runs after `npm run dist`, or alone with `npm run site`).
- * Source: Webpage/ (index.html, site.css, site.js, screens/, site.config.json).
+ * Source: Webpage/ (index.html, site.css, site.js, screens/, media/, site.config.json).
  * Fills in the version, the installer and portable file names, their sizes and SHA-256 checksums,
  * and the download links (GitHub release or files copied next to the page).
  */
@@ -101,6 +101,8 @@ function copyDir(from, to, filter = () => true) {
   // Screenshots, fonts (Fredoka, Noto Sans, Spline Sans Mono; OFL), icons (Material Symbols; Apache 2.0) and the app icon.
   if (fs.existsSync(path.join(src, 'screens'))) copyDir(path.join(src, 'screens'), path.join(out, 'screens'));
   else warnings.push('Webpage/screens/ is missing: run "npm run site:shots" to take the screenshots.');
+  if (fs.existsSync(path.join(src, 'media', 'hero.mp4'))) copyDir(path.join(src, 'media'), path.join(out, 'media'));
+  else warnings.push('Webpage/media/ is missing: run "npm run site:video" to record the hero video.');
   const nm = path.join(root, 'node_modules');
   const fontDir = path.join(out, 'assets', 'fonts');
   fs.mkdirSync(fontDir, { recursive: true });
