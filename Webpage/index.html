@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'" />
   <title>Typing Practice: free offline English and Hindi typing tutor for Windows</title>
   <meta name="description" content="Free Windows typing tutor for English and Hindi (Kruti Dev 010). Step-by-step courses, government exam practice with real exam scoring, daily goals and progress reports. Works offline." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
@@ -56,26 +56,22 @@
 
       <div class="panel white hero-preview">
         <div class="preview-head">
-          <div class="dots"><span></span><span></span><span></span><span class="label">Live app preview</span></div>
+          <div class="dots"><span></span><span></span><span></span><span class="label">Try it right here</span></div>
           <div class="preview-stats">
-            <div><span class="label-sm">WPM</span><strong id="hero-wpm">47</strong></div>
-            <div><span class="label-sm">Accuracy</span><strong id="hero-acc" class="good">99%</strong></div>
+            <div><span class="label-sm">Time</span><strong id="hero-time">0:00</strong></div>
+            <div><span class="label-sm">WPM</span><strong id="hero-wpm">–</strong></div>
+            <div><span class="label-sm">Accuracy</span><strong id="hero-acc">–</strong></div>
           </div>
         </div>
-        <div class="preview-shot">
-          <video id="hero-video" muted loop playsinline preload="auto" poster="media/hero-poster.jpg" width="1024" height="680" aria-label="A recording of the app: a sentence is typed key by key while the on-screen keyboard lights up the next key, one wrong key is fixed with Backspace, and the result shows 55 WPM at 98.9% accuracy.">
-            <source src="media/hero.webm" type="video/webm" />
-            <source src="media/hero.mp4" type="video/mp4" />
-          </video>
-          <button id="hero-video-toggle" type="button" class="video-toggle" aria-pressed="false">Pause</button>
-        </div>
+        <div class="try-bar" aria-hidden="true"><span id="hero-bar"></span></div>
         <div class="try">
-          <div class="try-head">
-            <label for="hero-try-input" class="label-sm">Try typing this line right here</label>
-            <button id="hero-reset" type="button" class="link-btn small">Reset</button>
-          </div>
           <p id="hero-target" class="try-target" aria-hidden="true"></p>
-          <input id="hero-try-input" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing…" />
+          <label for="hero-try-input" class="visually-hidden">Type the paragraph above</label>
+          <textarea id="hero-try-input" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Click here and start typing the paragraph above…"></textarea>
+          <div class="try-foot">
+            <p id="hero-status" class="try-status" aria-live="polite">The timer starts on your first key.</p>
+            <button id="hero-reset" type="button" class="link-btn small">Start again</button>
+          </div>
         </div>
       </div>
     </section>

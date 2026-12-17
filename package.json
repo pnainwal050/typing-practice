@@ -13,8 +13,7 @@
     "chart": "electron scripts/make-hindi-chart.js",
     "postdist": "node scripts/build-site.js",
     "site": "node scripts/build-site.js",
-    "site:shots": "electron scripts/make-site-shots.js",
-    "site:video": "electron scripts/make-site-video.js"
+    "site:shots": "electron scripts/make-site-shots.js"
   },
   "author": "",
   "license": "MIT",

@@ -7,9 +7,8 @@ The app itself lives in [pnainwal050/typing-practice](https://github.com/pnainwa
 | File | What it is |
 |---|---|
 | `index.html` | The page. `{{VERSION}}`, `{{SETUP_URL}}` and the other `{{...}}` values are filled in by the build. |
-| `site.css`, `site.js` | Styles (bento & pastel design, light only) and the page scripts: hero video controls, try-typing demo, screenshot tabs, copy buttons |
+| `site.css`, `site.js` | Styles (bento & pastel design, light only) and the page scripts: try-typing paragraph, screenshot tabs, copy buttons |
 | `screens/` | App screenshots. Retake them with `npm run site:shots` after changing the app's look. |
-| `media/` | The hero video (`hero.mp4`, `hero.webm`) and its poster frame, recorded from the real app. Re-record with `npm run site:video` (needs ffmpeg) after changing the typing screen. |
 | `site.config.json` | Your GitHub repository and where the download links point |
 | `site/` | The built page that Netlify serves: a copy of `dist/website/` from the last `npm run dist`. Don't edit it by hand. |
 | `netlify.toml` | Tells Netlify to publish `site/` |

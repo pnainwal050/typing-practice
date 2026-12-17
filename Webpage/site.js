@@ -1,5 +1,5 @@
 'use strict';
-// Typing Practice website: the "try typing" line, screenshot tabs, and copy buttons.
+// Typing Practice website: the "try typing" paragraph, screenshot tabs, and copy buttons.
 (function () {
   const $ = (id) => document.getElementById(id);
 
@@ -14,60 +14,102 @@
   }
 
   /* ---------- try typing in the hero ---------- */
-  const target = 'We have a small garden at the back of our house.';
+  const target = 'We have a small garden at the back of our house. In spring we plant beans, peas and a row of red flowers. Each day I fill a can with water and walk along the beds.';
   const input = $('hero-try-input');
   const targetEl = $('hero-target');
   const wpmEl = $('hero-wpm');
   const accEl = $('hero-acc');
+  const timeEl = $('hero-time');
+  const barEl = $('hero-bar');
+  const statusEl = $('hero-status');
+  const box = input.closest('.try');
+  const READY = 'The timer starts on your first key.';
   let start = 0;
+  let timer = 0;
   let keys = 0;
   let wrong = 0;
 
+  const spans = [...target].map((ch) => {
+    const s = document.createElement('span');
+    s.textContent = ch;
+    targetEl.appendChild(s);
+    return s;
+  });
   function paint(typed) {
-    targetEl.textContent = '';
-    for (let i = 0; i < target.length; i += 1) {
-      const s = document.createElement('span');
-      s.textContent = target[i];
-      if (i < typed.length) s.className = typed[i] === target[i] ? 'ok' : 'bad';
-      else if (i === typed.length) s.className = 'cur';
-      targetEl.appendChild(s);
+    for (let i = 0; i < spans.length; i += 1) {
+      spans[i].className = i < typed.length ? (typed[i] === target[i] ? 'ok' : 'bad') : i === typed.length ? 'cur' : '';
     }
+    barEl.style.width = `${(typed.length / target.length) * 100}%`;
   }
+  const fmt = (ms) => {
+    const s = Math.floor(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+  function stats() {
+    const v = input.value;
+    const ms = performance.now() - start;
+    const correct = [...v].filter((c, i) => c === target[i]).length;
+    const wpm = Math.min(250, Math.round(correct / 5 / (Math.max(ms, 1000) / 60000)));
+    const acc = keys ? Math.round(((keys - wrong) / keys) * 100) : 100;
+    timeEl.textContent = fmt(ms);
+    // Speed only means something after a couple of seconds.
+    wpmEl.textContent = ms < 2000 ? '–' : String(wpm);
+    accEl.textContent = `${acc}%`;
+    accEl.className = acc >= 90 ? 'good' : 'bad';
+    return { wpm, acc, ms };
+  }
+  // The box grows with the text, so the whole paragraph stays in view without scrolling.
+  const fit = () => {
+    input.style.height = 'auto';
+    input.style.height = `${input.scrollHeight + 2}px`;
+  };
   function reset() {
+    clearInterval(timer);
     input.value = '';
+    input.readOnly = false;
     start = 0;
     keys = 0;
     wrong = 0;
-    wpmEl.textContent = '47';
-    accEl.textContent = '99%';
-    accEl.className = 'good';
-    input.parentElement.classList.remove('done');
+    timeEl.textContent = '0:00';
+    wpmEl.textContent = '–';
+    accEl.textContent = '–';
+    accEl.className = '';
+    statusEl.textContent = READY;
+    box.classList.remove('done');
     paint('');
+    fit();
   }
   input.addEventListener('input', (e) => {
-    let v = input.value.slice(0, target.length);
+    const v = input.value.replace(/\s*\n/g, ' ').slice(0, target.length);
     if (v !== input.value) input.value = v;
     if (!v) return reset();
-    if (!start) start = performance.now();
+    if (!start) {
+      start = performance.now();
+      timer = setInterval(stats, 250);
+    }
     // Count every new character typed, like the app does, so fixed mistakes still lower accuracy.
     if (e.inputType && e.inputType.startsWith('insert')) {
       keys += 1;
       if (v[v.length - 1] !== target[v.length - 1]) wrong += 1;
     }
-    const min = Math.max((performance.now() - start) / 60000, 1 / 60);
-    const correct = [...v].filter((c, i) => c === target[i]).length;
-    wpmEl.textContent = String(Math.min(250, Math.round(correct / 5 / min)));
-    const acc = keys ? Math.round(((keys - wrong) / keys) * 100) : 100;
-    accEl.textContent = `${acc}%`;
-    accEl.className = acc >= 90 ? 'good' : 'bad';
     paint(v);
-    if (v === target) {
-      input.parentElement.classList.add('done');
-      toast(`Done: ${wpmEl.textContent} WPM at ${acc}% accuracy. Download the app for full lessons and timed tests.`);
+    fit();
+    const r = stats();
+    if (v.length === target.length) {
+      clearInterval(timer);
+      input.readOnly = true;
+      box.classList.add('done');
+      statusEl.textContent = `Finished: ${r.wpm} WPM at ${r.acc}% accuracy in ${fmt(r.ms)}. The app has full lessons, timed tests and exam practice.`;
+    } else {
+      statusEl.textContent = `${v.length} of ${target.length} characters`;
     }
   });
+  // Like the app: no pasting, and Enter does nothing in a single paragraph.
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+  for (const ev of ['paste', 'drop']) input.addEventListener(ev, (e) => e.preventDefault());
   $('hero-reset').addEventListener('click', () => { reset(); input.focus(); });
-  paint('');
+  reset();
+  window.addEventListener('resize', fit);
 
   /* ---------- screenshot tabs ---------- */
   const tabs = [...document.querySelectorAll('[data-screen]')];
@@ -101,34 +143,6 @@
       $('screens').scrollIntoView({ block: 'start' });
     });
   });
-
-  /* ---------- hero video ---------- */
-  const video = $('hero-video');
-  const toggle = $('hero-video-toggle');
-  if (video && toggle) {
-    // Plays on its own unless the visitor asked for less motion; the poster frame shows otherwise.
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let userPaused = reduce.matches;
-    let visible = true;
-    const sync = () => {
-      toggle.setAttribute('aria-pressed', String(userPaused));
-      toggle.textContent = userPaused ? 'Play' : 'Pause';
-      if (!userPaused && visible) video.play().catch(() => {});
-      else video.pause();
-    };
-    toggle.addEventListener('click', () => {
-      userPaused = !userPaused;
-      sync();
-    });
-    // No need to keep playing while the hero is scrolled out of view.
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((entries) => {
-        visible = entries[0].isIntersecting;
-        sync();
-      }).observe(video);
-    }
-    sync();
-  }
 
   /* ---------- copy buttons ---------- */
   document.querySelectorAll('[data-copy]').forEach((b) => {
